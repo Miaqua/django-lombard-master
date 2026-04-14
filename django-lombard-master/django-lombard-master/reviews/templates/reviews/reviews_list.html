@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Все отзывы{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5 fw-bold">Все отзывы</h2>
+        <div class="row">
+            {% for review in reviews %}
+            <div class="col-md-4 mb-4">
+                <div class="card shadow border-0 h-100">
+                    <div class="card-body">
+                        <h6 class="fw-bold mb-2">{{ review.client_name }}</h6>
+                        <p class="text-muted">{{ review.text }}</p>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-center">Отзывов пока нет</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

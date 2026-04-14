@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Вход в систему{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="auth-card animate-slide-in">
+                    <div class="auth-header">
+                        <i class="bi bi-shield-lock"></i>
+                        <h2>Добро пожаловать!</h2>
+                        <p>Войдите в свой аккаунт</p>
+                    </div>
+                    
+                    <div class="auth-body">
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert-custom {{ message.tags }} d-flex align-items-center" role="alert">
+                                    <i class="bi bi-{% if message.tags == 'success' %}check-circle-fill{% elif message.tags == 'error' %}exclamation-triangle-fill{% else %}info-circle-fill{% endif %} me-2"></i>
+                                    <div>{{ message }}</div>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                        
+                        <form method="post">
+                            {% csrf_token %}
+                            
+                            <div class="form-floating mb-3">
+                                <input type="text" name="username" class="form-control" id="username" 
+                                       placeholder="Логин" required>
+                                <label for="username">
+                                    <i class="bi bi-person me-2"></i>Имя пользователя
+                                </label>
+                            </div>
+                            
+                            <div class="form-floating mb-4">
+                                <input type="password" name="password" class="form-control" id="password" 
+                                       placeholder="Пароль" required>
+                                <label for="password">
+                                    <i class="bi bi-key me-2"></i>Пароль
+                                </label>
+                            </div>
+                            
+                            <button type="submit" class="btn-auth">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>Войти
+                            </button>
+                        </form>
+                        
+                        <div class="auth-links">
+                        <p class="mb-3">Ещё нет аккаунта?</p> 
+                        <a href="{% url 'clients:register' %}" class="btn-auth-gold btn-auth">
+                            <i class="bi bi-person-plus me-2"></i>Создать аккаунт
+                        </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

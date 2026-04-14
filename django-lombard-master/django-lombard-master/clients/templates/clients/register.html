@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Регистрация{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-7">
+                <div class="auth-card animate-slide-in">
+                    <div class="auth-header">
+                        <i class="bi bi-person-plus-fill"></i>
+                        <h2>Создать аккаунт</h2>
+                        <p>Заполните форму для регистрации</p>
+                    </div>
+                    
+                    <div class="auth-body">
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert-custom {{ message.tags }} d-flex align-items-center" role="alert">
+                                    <i class="bi bi-{% if message.tags == 'success' %}check-circle-fill{% elif message.tags == 'error' %}exclamation-triangle-fill{% else %}info-circle-fill{% endif %} me-2"></i>
+                                    <div>{{ message }}</div>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                        
+                        <form method="post">
+                            {% csrf_token %}
+                            
+                            <h5 class="mb-3 fw-bold" style="color: var(--primary-dark);">
+                                <i class="bi bi-key me-2" style="color: var(--accent-gold);"></i>Данные для входа
+                            </h5>
+                            
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input type="text" name="username" class="form-control" id="username" 
+                                               value="{{ data.username|default:'' }}" placeholder="Логин" required>
+                                        <label for="username">
+                                            <i class="bi bi-person me-2"></i>Имя пользователя *
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input type="password" name="password" class="form-control" id="password" 
+                                               placeholder="Пароль" required>
+                                        <label for="password">
+                                            <i class="bi bi-lock me-2"></i>Пароль *
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <h5 class="mb-3 fw-bold" style="color: var(--primary-dark);">
+                                <i class="bi bi-person-badge me-2" style="color: var(--accent-gold);"></i>Личные данные
+                            </h5>
+                            
+                            <div class="row g-3 mb-4">
+                                <div class="col-12">
+                                    <div class="form-floating">
+                                        <input type="text" name="full_name" class="form-control" id="full_name" 
+                                               value="{{ data.full_name|default:'' }}" placeholder="ФИО" required>
+                                        <label for="full_name">
+                                            <i class="bi bi-person-vcard me-2"></i>ФИО полностью *
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input type="tel" name="phone" class="form-control" id="phone" 
+                                               value="{{ data.phone|default:'' }}" placeholder="Телефон" required>
+                                        <label for="phone">
+                                            <i class="bi bi-telephone me-2"></i>Телефон *
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input type="email" name="email" class="form-control" id="email" 
+                                               value="{{ data.email|default:'' }}" placeholder="Email">
+                                        <label for="email">
+                                            <i class="bi bi-envelope me-2"></i>Email
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-12">
+                                </div>
+                            </div>
+                            
+                            <div class="alert alert-info d-flex align-items-center mb-4" style="border-radius: 12px; background: rgba(0,123,255,0.1); border: none; color: #004085;">
+                                <i class="bi bi-info-circle-fill me-3 fs-4"></i>
+                                <div>Поля отмеченные <span class="fw-bold">*</span> обязательны для заполнения</div>
+                            </div>
+                            
+                            <button type="submit" class="btn-auth">
+                                <i class="bi bi-check-circle me-2"></i>Зарегистрироваться
+                            </button>
+                        </form>
+                        
+                        <div class="auth-links">
+                        <p class="mb-3">Уже есть аккаунт?</p> 
+                        <a href="{% url 'clients:login' %}" class="btn-auth-gold btn-auth">
+                            <i class="bi bi-person-plus me-2"></i>Войти
+                        </a>
+                    </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

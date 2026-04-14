@@ -1,0 +1,303 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Личный кабинет{% endblock %}
+
+{% block content %}
+<div class="profile-header">
+    <div class="container text-center">
+        <div class="profile-avatar">
+            <i class="bi bi-person-circle"></i>
+        </div>
+        <h1 class="profile-name">{{ client.full_name }}</h1>
+        <span class="profile-badge">
+            <i class="bi bi-star-fill me-2" style="color: var(--accent-gold);"></i>Постоянный клиент
+        </span>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="profile-card animate-slide-in">
+                <h5 class="card-title">
+                    <i class="bi bi-person-vcard"></i>
+                    Личные данные
+                </h5>
+                
+                <div class="info-row">
+                    <span class="info-label">
+                        <i class="bi bi-telephone me-2" style="color: var(--accent-gold);"></i>Телефон:
+                    </span>
+                    <span class="info-value">{{ client.phone }}</span>
+                </div>
+                
+                {% if client.email %}
+                <div class="info-row">
+                    <span class="info-label">
+                        <i class="bi bi-envelope me-2" style="color: var(--accent-gold);"></i>Email:
+                    </span>
+                    <span class="info-value">{{ client.email }}</span>
+                </div>
+                {% endif %}
+                
+                {% if client.birth_date %}
+                <div class="info-row">
+                    <span class="info-label">
+                        <i class="bi bi-calendar me-2" style="color: var(--accent-gold);"></i>Дата рождения:
+                    </span>
+                    <span class="info-value">{{ client.birth_date|date:"d.m.Y" }}</span>
+                </div>
+                {% endif %}
+                
+                {% if client.address %}
+                <div class="info-row">
+                    <span class="info-label">
+                        <i class="bi bi-house me-2" style="color: var(--accent-gold);"></i>Адрес:
+                    </span>
+                    <span class="info-value">{{ client.address }}</span>
+                </div>
+                {% endif %}
+                
+                <div class="info-row">
+                    <span class="info-label">
+                        <i class="bi bi-clock me-2" style="color: var(--accent-gold);"></i>Клиент с:
+                    </span>
+                    <span class="info-value">{{ client.created_at|date:"d.m.Y" }}</span>
+                </div>
+            </div>
+            
+            <div class="profile-card animate-slide-in">
+                <h5 class="card-title">
+                    <i class="bi bi-graph-up"></i>
+                    Статистика
+                </h5>
+                
+                <div class="info-row">
+                    <span class="info-label">Всего договоров:</span>
+                    <span class="info-value">
+                        <span class="badge bg-dark">{{ contracts.count }}</span>
+                    </span>
+                </div>
+                
+                {% with active=contracts.active.count %}
+                <div class="info-row">
+                    <span class="info-label">Активных:</span>
+                    <span class="info-value">
+                        <span class="badge" style="background: #28a745; color: white;">{{ active }}</span>
+                    </span>
+                </div>
+                {% endwith %}
+                
+                {% with overdue=contracts.overdue.count %}
+                <div class="info-row">
+                    <span class="info-label">Просроченных:</span>
+                    <span class="info-value">
+                        <span class="badge" style="background: #dc3545; color: white;">{{ overdue }}</span>
+                    </span>
+                </div>
+                {% endwith %}
+                
+                {% with paid=contracts.paid.count %}
+                <div class="info-row">
+                    <span class="info-label">Выкупленных:</span>
+                    <span class="info-value">
+                        <span class="badge" style="background: var(--accent-gold); color: #000;">{{ paid }}</span>
+                    </span>
+                </div>
+                {% endwith %}
+                
+                {% if client.total_debt > 0 %}
+                <hr class="my-3">
+                <div class="info-row">
+                    <span class="info-label fw-bold">Общий долг:</span>
+                    <span class="info-value text-danger fw-bold fs-4">
+                        {{ client.total_debt|floatformat:0 }} ₽
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="profile-card animate-slide-in">
+                <h5 class="card-title">
+                    <i class="bi bi-lightning-charge"></i>
+                    Быстрые действия
+                </h5>
+                
+                <div class="d-grid gap-2">
+                    <a href="{% url 'pages:apply' %}" class="btn-action btn-action-primary">
+                        <i class="bi bi-plus-circle me-2"></i>Новая заявка
+                    </a>
+                    <a href="{% url 'clients:logout' %}" class="btn-action btn-action-outline">
+                        <i class="bi bi-box-arrow-right me-2"></i>Выйти
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-8">
+            <div class="profile-card animate-slide-in">
+                <h5 class="card-title d-flex justify-content-between align-items-center">
+                    <span>
+                        <i class="bi bi-files"></i>
+                        Мои договоры
+                    </span>
+                    <a href="{% url 'pages:apply' %}" class="btn-action btn-action-primary btn-sm">
+                        <i class="bi bi-plus-circle me-1"></i>Новый договор
+                    </a>
+                </h5>
+                
+                {% if contracts %}
+                    {% for contract in contracts %}
+                    <div class="contract-card card status-{{ contract.status }} mb-3">
+                        <div class="card-body">
+                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                                <div>
+                                    <h5 class="fw-bold mb-1">
+                                        Договор №{{ contract.contract_number }}
+                                        <small class="text-muted">от {{ contract.issue_date|date:"d.m.Y" }}</small>
+                                    </h5>
+                                    <span class="status-badge {{ contract.status }}">
+                                        <i class="bi bi-{% if contract.status == 'active' %}check-circle{% elif contract.status == 'overdue' %}exclamation-triangle{% else %}check-circle-fill{% endif %} me-1"></i>
+                                        {{ contract.get_status_display }}
+                                    </span>
+                                </div>
+                                {% if contract.status == 'overdue' %}
+                                    <span class="badge bg-danger p-2">
+                                        <i class="bi bi-exclamation-circle me-1"></i>
+                                        Просрочка {{ contract.days_overdue }} дн.
+                                    </span>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="row g-3">
+                                <div class="col-md-5">
+                                    <div class="bg-light p-3 rounded">
+                                        <h6 class="fw-bold mb-3">
+                                            <i class="bi bi-box me-2" style="color: var(--accent-gold);"></i>Залоговое имущество
+                                        </h6>
+                                        <p class="mb-2"><strong>{{ contract.item.name }}</strong></p>
+                                        <p class="text-muted small mb-2">{{ contract.item.description|truncatechars:50 }}</p>
+                                        
+                                        {% if contract.item.estimated_value %}
+                                        <div class="info-row small">
+                                            <span>Оценочная стоимость:</span>
+                                            <span class="fw-bold">{{ contract.item.estimated_value }} ₽</span>
+                                        </div>
+                                        {% endif %}
+                                        
+                                        {% if contract.item.condition %}
+                                        <div class="info-row small">
+                                            <span>Состояние:</span>
+                                            <span>{{ contract.item.condition|truncatechars:30 }}</span>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-7">
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <div class="p-3 border rounded">
+                                                <h6 class="fw-bold mb-3">
+                                                    <i class="bi bi-calculator me-2" style="color: var(--accent-gold);"></i>Условия
+                                                </h6>
+                                                <div class="info-row small">
+                                                    <span>Сумма:</span>
+                                                    <span class="fw-bold">{{ contract.loan_amount }} ₽</span>
+                                                </div>
+                                                <div class="info-row small">
+                                                    <span>Ставка:</span>
+                                                    <span>{{ contract.interest_rate }}% в день</span>
+                                                </div>
+                                                <div class="info-row small">
+                                                    <span>Возврат:</span>
+                                                    <span class="{% if contract.is_overdue %}text-danger fw-bold{% endif %}">
+                                                        {{ contract.return_date|date:"d.m.Y" }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="col-6">
+                                            <div class="p-3 border rounded {% if contract.status == 'active' %}bg-success bg-opacity-10{% endif %}">
+                                                <h6 class="fw-bold mb-3">
+                                                    {% if contract.status == 'paid' %}
+                                                        <i class="bi bi-check-circle-fill me-2" style="color: var(--accent-gold);"></i>Выкуплено
+                                                    {% elif contract.status == 'overdue' %}
+                                                        <i class="bi bi-exclamation-triangle-fill me-2 text-danger"></i>Задолженность
+                                                    {% else %}
+                                                        <i class="bi bi-cash-stack me-2" style="color: var(--accent-gold);"></i>Текущий долг
+                                                    {% endif %}
+                                                </h6>
+                                                
+                                                {% if contract.status == 'active' %}
+                                                    <div class="text-center">
+                                                        <span class="debt-badge">{{ contract.current_debt|floatformat:0 }} ₽</span>
+                                                    </div>
+                                                    
+                                                    <div class="d-grid gap-2 mt-3">
+                                                        <a href="{% url 'clients:extend' contract.id %}" 
+                                                           class="btn-action btn-action-outline btn-sm">
+                                                            <i class="bi bi-clock-history me-1"></i>Продлить
+                                                        </a>
+                                                        <a href="{% url 'clients:buyout' contract.id %}" 
+                                                           class="btn-action btn-action-success btn-sm">
+                                                            <i class="bi bi-cart-check me-1"></i>Выкупить
+                                                        </a>
+                                                    </div>
+                                                    
+                                                {% elif contract.status == 'overdue' %}
+                                                    <div class="alert alert-danger py-2 mb-0">
+                                                        <p class="small mb-0">
+                                                            <i class="bi bi-exclamation-circle me-1"></i>
+                                                            Имущество может быть реализовано
+                                                        </p>
+                                                    </div>
+                                                    
+                                                {% elif contract.status == 'paid' %}
+                                                    <p class="small mb-0">
+                                                        <strong>Выкуплено:</strong> {{ contract.paid_date|date:"d.m.Y" }}<br>
+                                                        <strong>Сумма:</strong> {{ contract.paid_amount }} ₽
+                                                    </p>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-folder-x" style="font-size: 4rem; color: #dee2e6;"></i>
+                        <p class="mt-3 text-muted fs-5">У вас пока нет договоров</p>
+                        <a href="{% url 'pages:apply' %}" class="btn-auth btn-auth-gold mt-3" style="width: auto; padding: 0.75rem 2rem;">
+                            <i class="bi bi-plus-circle me-2"></i>Оформить заявку
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.profile-card');
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('animate-slide-in');
+            }
+        });
+    }, { threshold: 0.1 });
+    
+    cards.forEach(card => observer.observe(card));
+});
+</script>
+{% endblock %}

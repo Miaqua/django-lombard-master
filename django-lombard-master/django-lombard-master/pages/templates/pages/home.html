@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Главная{% endblock %}
+
+{% block content %}
+<section id="services" class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5 fw-bold">Наши услуги</h2>
+        <div class="row">
+            {% for service in services %}
+            <div class="col-md-4 mb-4">
+                <div class="card border-0 shadow-lg h-100">
+                    <div class="card-body text-center">
+                        <h5 class="fw-bold">{{ service.name }}</h5>
+                        <p class="text-muted">{{ service.short_description }}</p>
+                        <p class="fs-5 text-dark fw-bold">
+                            {{ service.interest_rate }}
+                        </p>
+                        <div class="text-center mt-4">
+                            <a href="/services/" class="btn btn-dark rounded-pill px-4">
+                                Показать все услуги
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-center">Услуги пока не добавлены</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="bg-light py-5">
+    <div class="container text-center">
+        <h2 class="mb-4">Преимущества</h2>
+        <div class="row">
+            {% for adv in advantages %}
+            <div class="col-md-4">
+                <i class="bi {{ adv.icon }} display-4"></i>
+                <h5 class="mt-3">{{ adv.title }}</h5>
+                <p>{{ adv.description }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section id="reviews" class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5 fw-bold">Отзывы клиентов</h2>
+        <div class="row">
+            {% for review in reviews %}
+            <div class="col-md-4 mb-4">
+                <div class="card shadow border-0 h-100">
+                    <div class="card-body">
+                        <h6 class="fw-bold mb-2">{{ review.client_name }}</h6>
+                        <p class="text-muted">{{ review.text }}</p>
+                        <div class="text-warning fs-5">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= review.rating %}
+                                    ★
+                                {% else %}
+                                    ☆
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <div class="text-center mt-4">
+                            <a href="/reviews/" class="btn btn-dark rounded-pill px-4">
+                                Показать все отзывы
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-center">Отзывов пока нет</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section id="faq" class="bg-light py-5">
+    <div class="container">
+        <h2 class="text-center mb-4">Вопросы и ответы</h2>
+        <div class="accordion" id="faqAccordion">
+            {% for faq in faqs %}
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#faq{{ forloop.counter }}">
+                        {{ faq.question }}
+                    </button>
+                </h2>
+                <div id="faq{{ forloop.counter }}"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        {{ faq.answer }}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
